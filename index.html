@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poetic Portrait</title>
+    <link rel="stylesheet" href="./styles.css?v=15" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- Upload View -->
+      <section id="uploadView" class="upload-view" aria-label="Upload photo">
+        <header class="hero-header">
+          <p class="eyebrow">poetry · portrait · motion</p>
+          <h1>Hover & zoom into <em>living poetry</em></h1>
+          <p class="subtitle">
+            Upload any photo to weave it into a razor-sharp 4K portrait using a poetic quote (picked automatically or written by you). Zoom in to read cleanly and hover over any phrase.
+          </p>
+        </header>
+
+        <div class="upload-card" id="imageDropZone" role="button" tabindex="0" aria-label="Upload photo">
+          <input id="imageInput" type="file" accept="image/*" hidden />
+          <div id="imageEmptyState" class="card-empty">
+            <div class="icon-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="M21 15l-5-5L5 21"></path>
+              </svg>
+            </div>
+            <span class="card-title">Upload Photo</span>
+            <span class="card-hint">Drag & drop or click · JPG, PNG, or WebP</span>
+          </div>
+          <div id="imagePreviewState" class="card-preview hidden">
+            <img id="imageThumb" alt="Selected photo preview" />
+            <div class="preview-meta">
+              <span id="imageName" class="file-name"></span>
+              <span id="imageDims" class="file-sub"></span>
+            </div>
+            <button id="clearImageBtn" type="button" class="ghost-mini">Change</button>
+          </div>
+        </div>
+
+        <div class="mode-row mode-row-3" role="radiogroup" aria-label="Text color style">
+          <button type="button" class="mode-chip active" data-color="ivory" aria-checked="true">
+            Ivory Gold
+          </button>
+          <button type="button" class="mode-chip" data-color="sepia" aria-checked="false">
+            Warm Sepia
+          </button>
+          <button type="button" class="mode-chip" data-color="color" aria-checked="false">
+            True Color
+          </button>
+        </div>
+
+        <div class="custom-text-row">
+          <input
+            id="customTextInput"
+            type="text"
+            class="custom-text-input"
+            maxlength="120"
+            placeholder="Custom quote for the image (optional)"
+            aria-label="Custom quote for the image (optional)"
+          />
+          <button id="clearCustomTextBtn" type="button" class="ghost-mini hidden">Clear</button>
+        </div>
+
+        <div class="audio-opt-row">
+          <input id="audioInput" type="file" accept="audio/*" hidden />
+          <button id="audioPickBtn" type="button" class="ghost-mini">
+            ♪ Add Hindi Song (Optional · Auto Desi drop if skipped)
+          </button>
+          <span id="audioStatus" class="audio-status hidden"></span>
+          <button id="clearAudioBtn" type="button" class="ghost-mini hidden">Remove</button>
+        </div>
+
+        <p id="errorBanner" class="error-banner hidden" role="alert"></p>
+
+        <div class="cta-row">
+          <div class="cta-buttons">
+            <button id="generateBtn" type="button" class="primary-btn" disabled>
+              Generate Portrait
+            </button>
+            <button id="uploadAnimateBtn" type="button" class="secondary-cta-btn" disabled>
+              ▶ Animate
+            </button>
+          </div>
+          <p class="privacy-note">100% private in your browser · Save 4K PNG or animated video</p>
+        </div>
+      </section>
+
+      <!-- Interactive Zoomable Multilingual Viewer -->
+      <section id="viewerView" class="viewer-view hidden" aria-label="Zoomable multilingual portrait">
+        <div id="viewport" class="viewport">
+          <canvas id="portraitCanvas" class="portrait-canvas"></canvas>
+
+          <!-- Circular glowing spotlight + reticle ring (just like the reference video) -->
+          <div id="hoverGlow" class="hover-glow hidden" aria-hidden="true"></div>
+          <div id="hoverRing" class="hover-ring hidden" aria-hidden="true"></div>
+
+          <!-- Soft highlight box over hovered phrase -->
+          <div id="hoverBox" class="hover-box hidden" aria-hidden="true"></div>
+
+          <!-- Hollow circular cursor ring + frosted language pill tooltip -->
+          <div id="hoverTooltip" class="hover-tooltip hidden" role="status" aria-live="polite">
+            <span id="hoverLang" class="hover-lang"></span>
+          </div>
+
+          <div id="zoomHint" class="zoom-hint">
+            Hover any text for its language · Scroll or pinch to zoom
+          </div>
+        </div>
+
+        <!-- Bottom Poetic Meaning Card -->
+        <aside id="poemCard" class="poem-card" aria-live="polite">
+          <div class="poem-top">
+            <span id="meaningBadge" class="poem-badge">✦ One line in 60 languages</span>
+            <span id="zoomBadge" class="zoom-badge">100%</span>
+          </div>
+          <p id="poemText" class="poem-text"></p>
+          <p id="hoveredPhraseMeta" class="hover-meta hidden"></p>
+        </aside>
+
+        <!-- Compact Floating Toolbar (hidden while Animate runs) -->
+        <nav id="toolbar" class="toolbar" aria-label="Portrait controls">
+          <div class="toolbar-group">
+            <button id="zoomOutBtn" type="button" class="tool-btn" aria-label="Zoom out">−</button>
+            <button id="resetZoomBtn" type="button" class="tool-btn text-btn">Fit</button>
+            <button id="zoomInBtn" type="button" class="tool-btn" aria-label="Zoom in">+</button>
+          </div>
+          <div class="toolbar-divider" aria-hidden="true"></div>
+          <div class="toolbar-group">
+            <button id="animateBtn" type="button" class="tool-btn save-btn">▶ Animate</button>
+            <button id="colorToggleBtn" type="button" class="tool-btn text-btn">Color: Ivory Gold</button>
+            <button id="newLineBtn" type="button" class="tool-btn text-btn">New Quote</button>
+            <button id="customQuoteBtn" type="button" class="tool-btn text-btn">Custom Quote</button>
+            <button id="regenerateBtn" type="button" class="tool-btn text-btn">Shuffle</button>
+            <button id="saveBtn" type="button" class="tool-btn text-btn">Save PNG</button>
+            <button id="newPhotoBtn" type="button" class="tool-btn text-btn">New Photo</button>
+          </div>
+        </nav>
+
+        <!-- Custom Quote Modal (edit quote directly over the generated image) -->
+        <div id="quoteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">
+          <div class="modal-card">
+            <p class="eyebrow">personalize</p>
+            <h2 id="quoteModalTitle">Custom Quote</h2>
+            <p class="modal-meta">Enter any quote or phrase to fill your image.</p>
+            <input
+              id="modalQuoteInput"
+              type="text"
+              class="custom-text-input modal-quote-input"
+              maxlength="120"
+              placeholder="Write your custom quote…"
+              aria-label="Write your custom quote"
+            />
+            <div class="modal-actions">
+              <button id="applyQuoteBtn" type="button" class="primary-btn">Apply Quote</button>
+              <div class="secondary-actions">
+                <button id="randomQuoteModalBtn" type="button" class="secondary-btn">Mixed Poetry</button>
+                <button id="cancelQuoteBtn" type="button" class="secondary-btn">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post-Animation Download Modal (ONLY shown after full 15.5s animation completes) -->
+        <div id="animModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="animModalTitle">
+          <div class="modal-card">
+            <p class="eyebrow">animation complete</p>
+            <h2 id="animModalTitle">Your video is ready</h2>
+            <p id="videoDetails" class="modal-meta"></p>
+            <p id="recorderNotice" class="error-banner hidden" role="status"></p>
+            <div class="modal-actions">
+              <button id="downloadVideoBtn" type="button" class="primary-btn">Download Video</button>
+              <div class="secondary-actions">
+                <button id="replayAnimBtn" type="button" class="secondary-btn">Replay</button>
+                <button id="backToZoomBtn" type="button" class="secondary-btn">Back to Zoom</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js?v=15"></script>
+  </body>
+</html>
